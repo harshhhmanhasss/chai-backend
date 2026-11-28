@@ -7,7 +7,7 @@ const userSchema = new Schema({
         type: String,
         required: true,
         unique: true,
-        lowerCase: true,
+        lowercase: true,
         trim: true,
         index: true
     },
@@ -15,7 +15,7 @@ const userSchema = new Schema({
         type: String,
         required: true,
         unique: true,
-        lowerCase: true,
+        lowercase: true,
         trim: true,
     },
     fullName: {
@@ -26,12 +26,14 @@ const userSchema = new Schema({
     },
     avatar: {
         type: String,
-        required: true,
-        trim: true,
-        index: true
+        // required: true,
+        // trim: true,
+        // index: true
+        default: ""
     },
     coverImage: {
         type: String,
+        default: ""
     },
     watchHistory: [
         {
@@ -53,10 +55,10 @@ const userSchema = new Schema({
     })
 
 
-userSchema.pre("save", async function (next) {
-    if (!this.isModified("password")) return next()
-    this.password = await bcrypt.hash(this.password, 10)
-    next()
+userSchema.pre("save", async function () {
+    if (!this.isModified("password")) return;
+
+    this.password = await bcrypt.hash(this.password, 10);
 })
 
 userSchema.methods.isPasswordCorrect = async function (password) {
@@ -68,7 +70,7 @@ userSchema.methods.generateAccessToken = function () {
         {
             _id: this._id,
             email: this.email,
-            username: this.username,
+            username: this.userName,
             fullName: this.fullName
         },
         process.env.ACCESS_TOKEN_SECRET,
